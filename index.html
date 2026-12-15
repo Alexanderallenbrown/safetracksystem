@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAFE TRACK SYSTEM — Supercharge Your Flaggers on Every Blind Jump</title>
+  <meta name="description" content="Safe Track System acts like an automatic flagger on blind motocross jumps—watching landing zones and flashing jump-face warning lights the instant a stalled or downed rider is recognized." />
+
+  <!-- Google Fonts: Barlow Condensed & Inter for crisp motorsport typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN (Zero build step required for GitHub Pages) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Barlow Condensed"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            asphalt: '#0b0d10',
+            surface: '#14181f',
+            surfaceHover: '#1b2029',
+            borderSubtle: '#252c37',
+            caution: '#ff7b00',
+            cautionBright: '#ffb703',
+            alertRed: '#ef4444',
+            trackClear: '#10b981',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0b0d10;
+      color: #f3f5f8;
+      overflow-x: hidden;
+    }
+
+    .bg-track-grid {
+      background-image:
+        linear-gradient(to right, rgba(37, 44, 55, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 44, 55, 0.35) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0d10;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #252c37;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #ff7b00;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-caution selection:text-black">
+
+  <!-- =====================================================================
+       1. STICKY NAVIGATION BAR
+       ===================================================================== -->
+  <header class="sticky top-0 z-50 border-b border-borderSubtle bg-asphalt/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+
+      <!-- Crisp Inline SVG Wavy Flag Logo -->
+      <a href="#" class="group flex items-center gap-3 focus:outline-none">
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-borderSubtle bg-black p-1.5 transition-colors group-hover:border-caution/70">
+          <svg viewBox="0 0 220 220" class="h-full w-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Safe Track System Flag Logo">
+            <!-- Tapered Left Flagpole -->
+            <path d="M26 52 C33 48, 39 52, 42 60 C55 96, 65 138, 68 196 C66 196, 63 182, 60 165 C55 132, 43 92, 26 62 C23 57, 23 54, 26 52 Z" fill="#E5E7EB"/>
+            <path d="M56 155 C60 175, 62 192, 62 204 C60 202, 57 185, 54 166 Z" fill="#9CA3AF"/>
+            <!-- Waving Flag Outline -->
+            <path d="M40 54 C68 32, 92 26, 105 38 C132 26, 162 20, 184 25 C200 52, 209 84, 211 118 C184 114, 152 119, 124 128 C102 135, 84 134, 72 138" stroke="#E5E7EB" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M41 54 C67 35, 90 31, 103 44 C106 46, 108 44, 105 38" fill="#E5E7EB"/>
+            <!-- Stacked Bold Slightly Italicized Lettering -->
+            <g transform="matrix(0.96, -0.22, 0.14, 0.99, 53, 74)" fill="#F3F5F8" font-family="Barlow Condensed, Inter, sans-serif" font-weight="900" font-style="italic" font-size="31" letter-spacing="0.5">
+              <text x="0" y="0">SAFE</text>
+              <text x="4" y="29">TRACK</text>
+              <text x="8" y="58">SYSTEM</text>
+            </g>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-display text-xl font-black uppercase tracking-wide text-white sm:text-2xl">SAFE TRACK <span class="text-caution">SYSTEM</span></span>
+          <span class="text-[11px] font-semibold uppercase tracking-widest text-gray-400">Motocross Blind-Jump Safety</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden items-center gap-7 text-sm font-semibold text-gray-300 md:flex">
+        <a href="#live-demo" class="transition-colors hover:text-caution">Interactive Track Map</a>
+        <a href="#how-it-works" class="transition-colors hover:text-caution">How It Works</a>
+        <a href="#features" class="transition-colors hover:text-caution">Features &amp; Add-Ons</a>
+        <a href="#field-demos" class="transition-colors hover:text-caution">Field Testing</a>
+        <a href="#early-access" class="transition-colors hover:text-caution">Early Access</a>
+      </nav>
+
+      <!-- CTA + Mobile Menu Button -->
+      <div class="flex items-center gap-3">
+        <a href="#early-access" class="rounded-lg bg-caution px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-black transition-all hover:bg-cautionBright sm:text-sm">
+          Join Launch List
+        </a>
+        <button id="mobileMenuBtn" type="button" class="inline-flex items-center justify-center rounded-lg border border-borderSubtle bg-surface p-2 text-gray-300 hover:text-white md:hidden" aria-label="Toggle Menu">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobileMenu" class="hidden border-t border-borderSubtle bg-surface px-4 py-4 md:hidden">
+      <div class="flex flex-col space-y-3 text-sm font-semibold text-gray-200">
+        <a href="#live-demo" class="mobile-link py-1 hover:text-caution">Interactive Track Map</a>
+        <a href="#how-it-works" class="mobile-link py-1 hover:text-caution">How It Works</a>
+        <a href="#features" class="mobile-link py-1 hover:text-caution">Features &amp; Add-Ons</a>
+        <a href="#field-demos" class="mobile-link py-1 hover:text-caution">Field Testing</a>
+        <a href="#early-access" class="mobile-link py-1 font-bold text-caution">Join Launch List</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       2. HERO SECTION
+       ===================================================================== -->
+  <section class="relative overflow-hidden border-b border-borderSubtle bg-track-grid pt-14 pb-16 sm:pt-20 sm:pb-24">
+    <!-- Ambient Caution Amber Glow -->
+    <div class="pointer-events-none absolute -top-28 left-1/2 h-96 w-[46rem] -translate-x-1/2 rounded-full bg-caution/10 blur-3xl"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-4xl text-center">
+        <!-- Launch Pill -->
+        <div class="mb-6 inline-flex items-center gap-2.5 rounded-full border border-caution/40 bg-surface/95 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-cautionBright">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-caution opacity-75"></span>
+            <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-caution"></span>
+          </span>
+          3+ Years of On-Track Testing • Launching Soon
+        </div>
+
+        <!-- Required Main Headline -->
+        <h1 class="font-display text-5xl font-black uppercase leading-[1.03] tracking-tight text-white sm:text-6xl lg:text-7xl">
+          Supercharge your flaggers on <span class="bg-gradient-to-r from-caution to-cautionBright bg-clip-text text-transparent">every blind jump.</span>
+        </h1>
+
+        <!-- Required Subheadline -->
+        <p class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-gray-300 sm:text-lg">
+          Safe Track System acts like an automatic flagger—helping each human flagger safely watch more area. Built for sparsely staffed weekday open practices (even with just one flagger for an entire track) and training facilities where flaggers aren't watching every zone at once.
+        </p>
+
+        <!-- Primary & Secondary CTAs -->
+        <div class="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
+          <a href="#live-demo" class="flex w-full items-center justify-center gap-2.5 rounded-xl bg-caution px-7 py-4 text-sm font-extrabold uppercase tracking-wider text-black shadow-lg shadow-caution/20 transition-all hover:bg-cautionBright sm:w-auto">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Try Interactive Track Simulation
+          </a>
+          <a href="#early-access" class="flex w-full items-center justify-center gap-2 rounded-xl border border-borderSubtle bg-surface px-7 py-4 text-sm font-bold uppercase tracking-wider text-white transition-all hover:border-gray-500 hover:bg-surfaceHover sm:w-auto">
+            Get Launch Updates &amp; Pricing
+          </a>
+        </div>
+      </div>
+
+      <!-- 3 Required Highlight Badges -->
+      <div class="mt-14 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <!-- Badge 1 -->
+        <div class="flex items-start gap-4 rounded-2xl border border-caution/45 bg-surface/95 p-5 shadow-lg">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-caution/15 text-caution">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-base font-extrabold text-white">Lightning-Fast Warning</div>
+            <p class="mt-1 text-xs leading-relaxed text-gray-300 sm:text-sm">
+              Lights flash as soon as a stalled or downed rider is automatically recognized
+            </p>
+          </div>
+        </div>
+
+        <!-- Badge 2 -->
+        <div class="flex items-start gap-4 rounded-2xl border border-borderSubtle bg-surface/95 p-5">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-caution/15 text-caution">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-base font-extrabold text-white">Supercharges Human Flaggers</div>
+            <p class="mt-1 text-xs leading-relaxed text-gray-300 sm:text-sm">
+              Acts like an automatic flagger so fewer flaggers can safely watch more track
+            </p>
+          </div>
+        </div>
+
+        <!-- Badge 3 -->
+        <div class="flex items-start gap-4 rounded-2xl border border-borderSubtle bg-surface/95 p-5">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-caution/15 text-caution">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-base font-extrabold text-white">Fast Wireless Setup</div>
+            <p class="mt-1 text-xs leading-relaxed text-gray-300 sm:text-sm">
+              No trenching cables or permanent power lines required
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       3. INTERACTIVE OVERHEAD TRACK SIMULATION (<canvas>)
+       ===================================================================== -->
+  <section id="live-demo" class="border-b border-borderSubtle py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+      <!-- Section Heading + Action Buttons -->
+      <div class="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-widest text-caution">Interactive Overhead Track View</span>
+          <h2 class="mt-1 font-display text-4xl font-black uppercase tracking-tight text-white sm:text-5xl">See How Smart Cameras &amp; Jump Lights React</h2>
+          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-gray-300 sm:text-base">
+            <strong class="text-white">Jump Zone 1</strong> uses a single Smart Track Camera (<strong class="text-cautionBright">CAM 1</strong>) to flash both <strong class="text-white">J1 LEFT</strong> and <strong class="text-white">J1 RIGHT</strong> lights. <strong class="text-white">Jump Zone 2</strong> pairs two overlapping cameras (<strong class="text-cautionBright">CAM 2A</strong> &amp; <strong class="text-cautionBright">CAM 2B</strong>)—click anywhere inside Jump 1 or Jump 2's landing zones below to drop a downed rider and see only the watching camera(s) turn red while both lights on that jump flash!
+          </p>
+        </div>
+
+        <!-- Simulation Control Buttons -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="btnCrashZone1" type="button" class="flex items-center gap-2 rounded-xl bg-caution px-3.5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-black transition-all hover:bg-cautionBright">
+            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            Simulate Crash — Jump 1
+          </button>
+
+          <button id="btnCrashZone2" type="button" class="flex items-center gap-2 rounded-xl bg-caution px-3.5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-black transition-all hover:bg-cautionBright">
+            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            Simulate Crash — Jump 2
+          </button>
+
+          <button id="btnManualOverride" type="button" class="flex items-center gap-2 rounded-xl border border-borderSubtle bg-surface px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-gray-200 transition-all hover:border-caution hover:text-white">
+            <svg class="h-4 w-4 shrink-0 text-caution" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 18.364a9 9 0 010-12.728m12.728 0a9 9 0 010 12.728m-9.9-2.829a5 5 0 010-7.07m7.072 0a5 5 0 010 7.07M13 12a1 1 0 11-2 0 1 1 0 012 0z" />
+            </svg>
+            <span id="manualBtnText">Flagger Remote — All Lights</span>
+          </button>
+
+          <button id="btnClearTrack" type="button" class="flex items-center gap-1.5 rounded-xl border border-trackClear/40 bg-trackClear/10 px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-trackClear transition-all hover:bg-trackClear/20">
+            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            Clear Track
+          </button>
+        </div>
+      </div>
+
+      <!-- Canvas (Left 8 Cols) + Live Status Readout (Right 4 Cols) -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+
+        <!-- Overhead Track Canvas Card -->
+        <div class="lg:col-span-8">
+          <div id="canvasContainer" class="relative w-full overflow-hidden rounded-2xl border border-borderSubtle bg-[#0d1116] shadow-2xl">
+            <!-- Top Overlay Legend -->
+            <div class="pointer-events-none absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 rounded-lg border border-borderSubtle bg-asphalt/90 px-3 py-1.5 backdrop-blur-sm">
+                <span class="h-2 w-2 rounded-full bg-caution"></span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-200">Overhead Track View • Click Landing Zones to Test</span>
+              </div>
+              <div class="hidden items-center gap-3 rounded-lg border border-borderSubtle bg-asphalt/90 px-3 py-1.5 text-[11px] font-semibold text-gray-300 backdrop-blur-sm sm:flex">
+                <span class="flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-sm bg-trackClear"></span> Camera Clear</span>
+                <span class="flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-sm bg-alertRed"></span> Camera Sees Crash</span>
+                <span class="flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-full bg-cautionBright"></span> Jump-Face Lights</span>
+              </div>
+            </div>
+
+            <!-- Interactive HTML5 Canvas -->
+            <canvas id="trackCanvas" class="block w-full cursor-pointer"></canvas>
+
+            <!-- Bottom Map Interaction Guide -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-borderSubtle bg-surface/95 px-4 py-2.5 text-xs text-gray-300">
+              <span>Click <strong class="text-white">Jump 1</strong>, <strong class="text-white">Jump 2</strong>, or the infield <strong class="text-cautionBright">Flagger Remote</strong> on the map to test alerts.</span>
+              <span class="font-semibold text-cautionBright">Tap Again to Clear</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rider-Friendly Live Status Readouts -->
+        <div class="flex flex-col justify-between gap-4 rounded-2xl border border-borderSubtle bg-surface p-5 sm:p-6 lg:col-span-4">
+          <div>
+            <div class="flex items-center justify-between border-b border-borderSubtle pb-4">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-widest text-gray-400">Live Track Readout</div>
+                <h3 class="font-display text-2xl font-black uppercase tracking-wide text-white">Track Safety Status</h3>
+              </div>
+              <div id="statusGlobalBadge" class="rounded-lg border border-trackClear/40 bg-trackClear/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-trackClear">
+                Track Clear
+              </div>
+            </div>
+
+            <!-- Status Cards -->
+            <div class="mt-4 space-y-3">
+              <!-- Jump 1 Status Card -->
+              <div id="zone1Card" class="rounded-xl border border-borderSubtle bg-asphalt/80 p-3.5 transition-colors">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-extrabold uppercase tracking-wide text-white">Jump 1 Status</span>
+                  <span class="rounded bg-surface px-2 py-0.5 text-[10px] font-bold uppercase text-gray-400">1 Cam • 2 Lights</span>
+                </div>
+                <div id="statusZone1Cam" class="mt-2 text-xs font-bold text-trackClear">
+                  CAM 1: Watching Landing — Clear
+                </div>
+                <div id="statusZone1Lights" class="mt-1 text-xs font-semibold text-gray-400">
+                  J1 LEFT &amp; J1 RIGHT Lights: Ready (Off)
+                </div>
+              </div>
+
+              <!-- Jump 2 Status Card -->
+              <div id="zone2Card" class="rounded-xl border border-borderSubtle bg-asphalt/80 p-3.5 transition-colors">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-extrabold uppercase tracking-wide text-white">Jump 2 Status</span>
+                  <span class="rounded bg-surface px-2 py-0.5 text-[10px] font-bold uppercase text-gray-400">2 Overlapping Cams • 2 Lights</span>
+                </div>
+                <div id="statusZone2CamA" class="mt-2 text-xs font-bold text-trackClear">
+                  CAM 2A (Left View): Watching — Clear
+                </div>
+                <div id="statusZone2CamB" class="mt-1 text-xs font-bold text-trackClear">
+                  CAM 2B (Right View): Watching — Clear
+                </div>
+                <div id="statusZone2Lights" class="mt-1 text-xs font-semibold text-gray-400">
+                  J2 LEFT &amp; J2 RIGHT Lights: Ready (Off)
+                </div>
+              </div>
+
+              <!-- Flagger Remote Status Card -->
+              <div id="remoteCard" class="rounded-xl border border-borderSubtle bg-asphalt/80 p-3.5 transition-colors">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-extrabold uppercase tracking-wide text-white">Flagger Remote Status</span>
+                  <span class="rounded bg-surface px-2 py-0.5 text-[10px] font-bold uppercase text-gray-400">Full-Track Override</span>
+                </div>
+                <div id="statusRemote" class="mt-2 text-xs font-bold text-gray-300">
+                  Standby — Ready to Flash All 4 Jump Lights
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Explanation Box -->
+          <div id="statusExplanation" class="rounded-xl border border-borderSubtle bg-asphalt p-4 text-xs leading-relaxed text-gray-300">
+            <strong class="text-white">Full Race Pace:</strong> Both blind landings are clear. Riders hit Jump 1 and Jump 2 at full speed while Safe Track watches every landing continuously.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       4. HOW IT WORKS (3-STEP WORKFLOW)
+       ===================================================================== -->
+  <section id="how-it-works" class="border-b border-borderSubtle py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-caution">Simple, Automatic Protection</span>
+        <h2 class="mt-2 font-display text-4xl font-black uppercase tracking-tight text-white sm:text-5xl">How Safe Track Works in 3 Steps</h2>
+        <p class="mt-3 text-sm leading-relaxed text-gray-300 sm:text-base">
+          Designed for real motocross tracks—whether you are running a solo-flagger weekday practice or a full weekend race schedule.
+        </p>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <!-- Step 1 -->
+        <div class="rounded-2xl border border-borderSubtle bg-surface p-7 transition-all hover:border-caution/50">
+          <div class="mb-5 flex items-center justify-between">
+            <span class="font-display text-4xl font-black text-caution">01</span>
+            <span class="rounded-md border border-borderSubtle bg-asphalt px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-gray-400">Step 1 • Automatic Watch</span>
+          </div>
+          <h3 class="text-xl font-extrabold text-white">Watch Blind Landings Automatically</h3>
+          <p class="mt-3 text-sm leading-relaxed text-gray-300">
+            Compact, weather-sealed Smart Track Cameras mount beside your blind jump landings. Riders clearing the jump at normal speed are ignored—if a rider crashes or stalls inside the landing zone, the camera recognizes it right away.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="rounded-2xl border border-borderSubtle bg-surface p-7 transition-all hover:border-caution/50">
+          <div class="mb-5 flex items-center justify-between">
+            <span class="font-display text-4xl font-black text-caution">02</span>
+            <span class="rounded-md border border-borderSubtle bg-asphalt px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-gray-400">Step 2 • Jump-Face Alert</span>
+          </div>
+          <h3 class="text-xl font-extrabold text-white">Flash Multiple Jump-Face Lights Instantly</h3>
+          <p class="mt-3 text-sm leading-relaxed text-gray-300">
+            The instant a downed or stalled rider is recognized, ultra-bright warning lights on both sides of the jump face start flashing—giving oncoming riders clear warning to roll the jump before they commit to the lip.
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="rounded-2xl border border-borderSubtle bg-surface p-7 transition-all hover:border-caution/50">
+          <div class="mb-5 flex items-center justify-between">
+            <span class="font-display text-4xl font-black text-caution">03</span>
+            <span class="rounded-md border border-borderSubtle bg-asphalt px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-gray-400">Step 3 • Total Control</span>
+          </div>
+          <h3 class="text-xl font-extrabold text-white">Stay in Command with Handheld Remotes &amp; Optional Bike Transponders</h3>
+          <p class="mt-3 text-sm leading-relaxed text-gray-300">
+            Flaggers keep a rugged handheld remote right on their hip to flash any jump—or every jump across the entire track—with one press, while optional bike-mounted transponders add direct rider-to-track protection.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       5. FEATURES & ECOSYSTEM
+       ===================================================================== -->
+  <section id="features" class="border-b border-borderSubtle bg-track-grid py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-12 max-w-3xl">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-caution">Features &amp; Add-Ons</span>
+        <h2 class="mt-2 font-display text-4xl font-black uppercase tracking-tight text-white sm:text-5xl">Built for Weekday Practices, Training Tracks &amp; Race Days</h2>
+        <p class="mt-3 text-sm leading-relaxed text-gray-300 sm:text-base">
+          Every piece of Safe Track System is built to survive dirt, mud, roost, and all-day sun while giving track operators and trainers peace of mind.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+
+        <!-- Feature Card 1: Automatic Blind-Landing Recognition -->
+        <div class="flex flex-col justify-between rounded-2xl border border-borderSubtle bg-surface p-7">
+          <div>
+            <div class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-caution/15 text-caution">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h3 class="text-xl font-extrabold text-white">Automatic Blind-Landing Recognition</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-gray-300">
+              Smart Track Cameras watch the exact landing zone you set—recognizing upright or fallen dirtbikes stopped on the landing while letting fast-moving traffic flow uninterrupted. Use one camera for straightforward landings or pair two overlapping cameras on wide tabletops and deep step-downs.
+            </p>
+          </div>
+          <div class="mt-6 border-t border-borderSubtle pt-3.5 text-xs font-bold uppercase tracking-wider text-cautionBright">
+            1-Camera or 2-Camera Overlapping Coverage
+          </div>
+        </div>
+
+        <!-- Feature Card 2: Multi-Light Jump-Face Alerts -->
+        <div class="flex flex-col justify-between rounded-2xl border border-borderSubtle bg-surface p-7">
+          <div>
+            <div class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-caution/15 text-caution">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+            </div>
+            <h3 class="text-xl font-extrabold text-white">Multi-Light Jump-Face Alerts</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-gray-300">
+              Mount daylight-visible warning beacons on both the left and right edges of every jump face. Whenever any camera watching that landing spots trouble, all paired lights on that jump flash simultaneously—catching every rider's eye no matter which line or rut they choose.
+            </p>
+          </div>
+          <div class="mt-6 border-t border-borderSubtle pt-3.5 text-xs font-bold uppercase tracking-wider text-cautionBright">
+            High-Visibility Daylight Beacons on Both Sides
+          </div>
+        </div>
+
+        <!-- Feature Card 3: Handheld Flagger Remote Override -->
+        <div class="flex flex-col justify-between rounded-2xl border border-caution/45 bg-surface p-7">
+          <div>
+            <div class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-caution/15 text-caution">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+              </svg>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xl font-extrabold text-white">Handheld Flagger Remote Override</h3>
+              <span class="rounded bg-caution/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-cautionBright">Practice &amp; Training Essential</span>
+            </div>
+            <p class="mt-2.5 text-sm leading-relaxed text-gray-300">
+              Ideal for weekday open practices with a single flagger or training facilities where coaches can't stand on every jump at once. One pocket remote lets a flagger manually trigger a single jump or light up every beacon across the entire track in an instant.
+            </p>
+          </div>
+          <div class="mt-6 border-t border-borderSubtle pt-3.5 text-xs font-bold uppercase tracking-wider text-cautionBright">
+            Covers More Track with Fewer Flaggers
+          </div>
+        </div>
+
+        <!-- Feature Card 4: Optional Bike-Mounted Rider Transponders -->
+        <div class="flex flex-col justify-between rounded-2xl border border-caution/45 bg-surface p-7">
+          <div>
+            <div class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-caution/15 text-caution">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xl font-extrabold text-white">Optional Bike-Mounted Rider Transponders</h3>
+              <span class="rounded bg-caution px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-black">Optional Add-On</span>
+            </div>
+            <p class="mt-2.5 text-sm leading-relaxed text-gray-300">
+              Want an extra layer of rider-to-track protection? Compact, rugged transponders mount right onto the dirtbike and work alongside our trackside cameras—automatically alerting jump-face lights if a rider goes down in blind sections, heavy dust, or private training sessions.
+            </p>
+          </div>
+          <div class="mt-6 border-t border-borderSubtle pt-3.5 text-xs font-bold uppercase tracking-wider text-cautionBright">
+            Direct Bike-to-Track Safety Layer
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       6. FIELD-TESTING VIDEO SHOWCASE (GITHUB PAGES READY)
+       ===================================================================== -->
+  <section id="field-demos" class="border-b border-borderSubtle py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-12 max-w-3xl">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-caution">Real Dirt Validation</span>
+        <h2 class="mt-2 font-display text-4xl font-black uppercase tracking-tight text-white sm:text-5xl">Tested &amp; Proven on the Track</h2>
+        <p class="mt-3 text-sm leading-relaxed text-gray-300 sm:text-base">
+          Over three years of real-world motocross testing—from solo rider stops to crowded youth motos—ensuring fast, reliable warnings when riders need them most.
+        </p>
+      </div>
+
+      <!--
+        GITHUB PAGES VIDEO INSTRUCTIONS:
+        Drop your three MP4 files into the same folder as index.html:
+          1. demo-ai-tracking.mp4
+          2. demo-single-bike-stop.mp4
+          3. demo-minibike-tangle.mp4
+      -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+
+        <!-- Video Card 1 -->
+        <div class="overflow-hidden rounded-2xl border border-borderSubtle bg-surface shadow-lg">
+          <div class="relative aspect-video w-full bg-black">
+            <video
+              class="h-full w-full object-cover"
+              controls
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              poster="https://placehold.co/800x450/14181f/ffb703?text=Field+Demo+01%3A+Blind-Landing+Recognition"
+            >
+              <source src="demo-ai-tracking.mp4" type="video/mp4" />
+            </video>
+            <div class="pointer-events-none absolute top-3 left-3 rounded-md border border-borderSubtle bg-asphalt/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-cautionBright backdrop-blur-sm">
+              Demo 01 • Landing Watch
+            </div>
+          </div>
+          <div class="p-5">
+            <h3 class="text-base font-extrabold text-white">Live Blind-Landing Recognition</h3>
+            <p class="mt-2 text-xs leading-relaxed text-gray-300">
+              Trackside solar cameras watch riders cresting a blind jump and recognize bikes in real time—running completely standalone at the track with zero internet needed.
+            </p>
+          </div>
+        </div>
+
+        <!-- Video Card 2 -->
+        <div class="overflow-hidden rounded-2xl border border-borderSubtle bg-surface shadow-lg">
+          <div class="relative aspect-video w-full bg-black">
+            <video
+              class="h-full w-full object-cover"
+              controls
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              poster="https://placehold.co/800x450/14181f/ffb703?text=Field+Demo+02%3A+Stalled+Rider+Alert"
+            >
+              <source src="demo-single-bike-stop.mp4" type="video/mp4" />
+            </video>
+            <div class="pointer-events-none absolute top-3 left-3 rounded-md border border-borderSubtle bg-asphalt/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-cautionBright backdrop-blur-sm">
+              Demo 02 • Instant Trigger
+            </div>
+          </div>
+          <div class="p-5">
+            <h3 class="text-base font-extrabold text-white">Stalled Rider Warning Trigger</h3>
+            <p class="mt-2 text-xs leading-relaxed text-gray-300">
+              As soon as a rider stops inside the blind danger zone, the camera recognizes the stalled bike and flashes the warning beacon to alert oncoming riders.
+            </p>
+          </div>
+        </div>
+
+        <!-- Video Card 3 -->
+        <div class="overflow-hidden rounded-2xl border border-borderSubtle bg-surface shadow-lg">
+          <div class="relative aspect-video w-full bg-black">
+            <video
+              class="h-full w-full object-cover"
+              controls
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              poster="https://placehold.co/800x450/14181f/ffb703?text=Field+Demo+03%3A+Crowded+Moto+Tangle"
+            >
+              <source src="demo-minibike-tangle.mp4" type="video/mp4" />
+            </video>
+            <div class="pointer-events-none absolute top-3 left-3 rounded-md border border-borderSubtle bg-asphalt/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-cautionBright backdrop-blur-sm">
+              Demo 03 • Youth Moto Test
+            </div>
+          </div>
+          <div class="p-5">
+            <h3 class="text-base font-extrabold text-white">Multi-Bike Tangle Response</h3>
+            <p class="mt-2 text-xs leading-relaxed text-gray-300">
+              During a busy youth moto, two riders tangle on a blind rise—Safe Track automatically flashes the jump warning beacon immediately to back up human flaggers.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       7. LAUNCH INTEREST / EARLY ACCESS WAITLIST FORM
+       ===================================================================== -->
+  <section id="early-access" class="py-16 sm:py-24">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <div class="overflow-hidden rounded-3xl border border-caution/45 bg-surface p-6 shadow-2xl sm:p-10 lg:p-12">
+        <div class="text-center">
+          <span class="text-xs font-extrabold uppercase tracking-widest text-caution">Early Access &amp; Launch List</span>
+          <h2 class="mt-2 font-display text-4xl font-black uppercase tracking-tight text-white sm:text-5xl">Bring Safe Track to Your Facility</h2>
+          <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-gray-300 sm:text-base">
+            We are preparing our first production release for motocross tracks, weekday practice facilities, and training compounds. Join the launch list for early pricing, demo availability, and priority orders.
+          </p>
+        </div>
+
+        <!-- Static-friendly Launch Form (Connect to Formspree or similar when ready) -->
+        <form id="launchForm" class="mt-8 space-y-5">
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div>
+              <label for="trackName" class="block text-xs font-extrabold uppercase tracking-wider text-gray-300">Track / Facility Name *</label>
+              <input type="text" id="trackName" name="trackName" required placeholder="e.g. Valley View MX" class="mt-2 w-full rounded-xl border border-borderSubtle bg-asphalt px-4 py-3 text-sm text-white placeholder-gray-500 focus:border-caution focus:outline-none" />
+            </div>
+
+            <div>
+              <label for="contactName" class="block text-xs font-extrabold uppercase tracking-wider text-gray-300">Your Name *</label>
+              <input type="text" id="contactName" name="contactName" required placeholder="Your Name" class="mt-2 w-full rounded-xl border border-borderSubtle bg-asphalt px-4 py-3 text-sm text-white placeholder-gray-500 focus:border-caution focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+            <div>
+              <label for="email" class="block text-xs font-extrabold uppercase tracking-wider text-gray-300">Email Address *</label>
+              <input type="email" id="email" name="email" required placeholder="you@yourtrack.com" class="mt-2 w-full rounded-xl border border-borderSubtle bg-asphalt px-4 py-3 text-sm text-white placeholder-gray-500 focus:border-caution focus:outline-none" />
+            </div>
+
+            <div>
+              <label for="role" class="block text-xs font-extrabold uppercase tracking-wider text-gray-300">Your Role</label>
+              <select id="role" name="role" class="mt-2 w-full rounded-xl border border-borderSubtle bg-asphalt px-4 py-3 text-sm text-white focus:border-caution focus:outline-none">
+                <option value="Track Owner / Operator">Track Owner / Operator</option>
+                <option value="Training Facility / Coach">Training Facility / Coach</option>
+                <option value="Race Promoter">Race Promoter</option>
+                <option value="Rider / Moto Parent">Rider / Moto Parent</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="jumpCount" class="block text-xs font-extrabold uppercase tracking-wider text-gray-300">Blind Jumps to Cover</label>
+              <select id="jumpCount" name="jumpCount" class="mt-2 w-full rounded-xl border border-borderSubtle bg-asphalt px-4 py-3 text-sm text-white focus:border-caution focus:outline-none">
+                <option value="1–2 Blind Jumps">1–2 Blind Jumps</option>
+                <option value="3–5 Blind Jumps">3–5 Blind Jumps</option>
+                <option value="6+ Blind Jumps (Full Track)">6+ Blind Jumps (Full Track)</option>
+                <option value="Just Exploring">Just Exploring</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="notes" class="block text-xs font-extrabold uppercase tracking-wider text-gray-300">Tell Us About Your Track or Practice Days (Optional)</label>
+            <textarea id="notes" name="notes" rows="3" placeholder="Let us know about your blind jumps, weekday practice staffing, handheld remotes, or bike-mounted rider transponders..." class="mt-2 w-full rounded-xl border border-borderSubtle bg-asphalt px-4 py-3 text-sm text-white placeholder-gray-500 focus:border-caution focus:outline-none"></textarea>
+          </div>
+
+          <button type="submit" class="w-full rounded-xl bg-caution px-6 py-4 text-sm font-extrabold uppercase tracking-wider text-black shadow-lg shadow-caution/20 transition-all hover:bg-cautionBright">
+            Join the Safe Track Launch List
+          </button>
+        </form>
+
+        <!-- Interactive Confirmation Box (No alert() dialogs) -->
+        <div id="formSuccessBox" class="mt-6 hidden rounded-2xl border border-trackClear/40 bg-trackClear/15 p-6 text-center">
+          <div class="mx-auto mb-2.5 flex h-11 w-11 items-center justify-center rounded-full bg-trackClear/20 text-trackClear">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h4 class="text-lg font-extrabold text-white">You're on the Safe Track Launch List!</h4>
+          <p id="formSuccessDetail" class="mt-1.5 text-xs leading-relaxed text-gray-200 sm:text-sm">
+            Thank you for signing up. We will be in touch with launch pricing and early demo scheduling.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       8. FOOTER
+       ===================================================================== -->
+  <footer class="border-t border-borderSubtle bg-asphalt py-10">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-borderSubtle bg-black p-1">
+          <svg viewBox="0 0 220 220" class="h-full w-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M26 52 C33 48, 39 52, 42 60 C55 96, 65 138, 68 196 C66 196, 63 182, 60 165 C55 132, 43 92, 26 62 C23 57, 23 54, 26 52 Z" fill="#E5E7EB"/>
+            <path d="M40 54 C68 32, 92 26, 105 38 C132 26, 162 20, 184 25 C200 52, 209 84, 211 118 C184 114, 152 119, 124 128 C102 135, 84 134, 72 138" stroke="#E5E7EB" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <g transform="matrix(0.96, -0.22, 0.14, 0.99, 53, 74)" fill="#F3F5F8" font-family="Barlow Condensed, Inter, sans-serif" font-weight="900" font-style="italic" font-size="31" letter-spacing="0.5">
+              <text x="0" y="0">SAFE</text>
+              <text x="4" y="29">TRACK</text>
+              <text x="8" y="58">SYSTEM</text>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <div class="font-display text-lg font-black uppercase tracking-wide text-white">SAFE TRACK SYSTEM</div>
+          <div class="text-xs text-gray-400">Supercharging Human Flaggers on Every Blind Jump</div>
+        </div>
+      </div>
+
+      <div class="text-xs text-gray-500">
+        &copy; 2026 Safe Track System. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       JAVASCRIPT: MOBILE NAV, WAITLIST FORM & INTERACTIVE TRACK SIMULATION
+       ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. Mobile Navigation Toggle
+    // -----------------------------------------------------------------------
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // -----------------------------------------------------------------------
+    // 2. Launch Interest Form Handler
+    // -----------------------------------------------------------------------
+    const launchForm = document.getElementById('launchForm');
+    const formSuccessBox = document.getElementById('formSuccessBox');
+    const formSuccessDetail = document.getElementById('formSuccessDetail');
+
+    launchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const track = document.getElementById('trackName').value.trim();
+      const contact = document.getElementById('contactName').value.trim();
+      const jumps = document.getElementById('jumpCount').value;
+
+      formSuccessDetail.textContent = `Thanks, ${contact}! We have added ${track} (${jumps}) to the Safe Track launch list and will reach out soon with early pricing and demo details.`;
+      launchForm.classList.add('hidden');
+      formSuccessBox.classList.remove('hidden');
+    });
+
+    // -----------------------------------------------------------------------
+    // 3. Interactive Overhead Motocross Track Simulation (<canvas>)
+    //    - Jump Zone 1: 1 Smart Track Camera (CAM 1) -> triggers J1 LEFT & J1 RIGHT
+    //    - Jump Zone 2: 2 Overlapping Smart Track Cameras (CAM 2A & CAM 2B) ->
+    //      ONLY the camera(s) whose FOV covers the downed rider turns red, while
+    //      BOTH J2 LEFT and J2 RIGHT jump-face lights flash together!
+    // -----------------------------------------------------------------------
+    (function initOverheadTrackSimulation() {
+      const canvas = document.getElementById('trackCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const btnCrashZone1 = document.getElementById('btnCrashZone1');
+      const btnCrashZone2 = document.getElementById('btnCrashZone2');
+      const btnManualOverride = document.getElementById('btnManualOverride');
+      const manualBtnText = document.getElementById('manualBtnText');
+      const btnClearTrack = document.getElementById('btnClearTrack');
+
+      const statusGlobalBadge = document.getElementById('statusGlobalBadge');
+      const zone1Card = document.getElementById('zone1Card');
+      const zone2Card = document.getElementById('zone2Card');
+      const remoteCard = document.getElementById('remoteCard');
+      const statusZone1Cam = document.getElementById('statusZone1Cam');
+      const statusZone1Lights = document.getElementById('statusZone1Lights');
+      const statusZone2CamA = document.getElementById('statusZone2CamA');
+      const statusZone2CamB = document.getElementById('statusZone2CamB');
+      const statusZone2Lights = document.getElementById('statusZone2Lights');
+      const statusRemote = document.getElementById('statusRemote');
+      const statusExplanation = document.getElementById('statusExplanation');
+
+      // Logical coordinate space (900 x 540)
+      const W = 900;
+      const H = 540;
+
+      // Simulation State
+      let zone1DownedRider = null;
+      let zone2DownedRider = null;
+      let manualOverrideActive = false;
+      let zone2PresetIndex = 0;
+      let alertWaves = [];
+      let waveSpawnTimer = 0;
+
+      // Track Waypoints (Clockwise Motocross Loop)
+      const rawWaypoints = [
+        { x: 220, y: 125 },
+        { x: 350, y: 125 },
+        { x: 540, y: 125 },
+        { x: 710, y: 125 },
+        { x: 805, y: 165 },
+        { x: 825, y: 270 },
+        { x: 795, y: 375 },
+        { x: 690, y: 415 },
+        { x: 540, y: 415 },
+        { x: 375, y: 415 },
+        { x: 215, y: 415 },
+        { x: 110, y: 380 },
+        { x: 85,  y: 280 },
+        { x: 115, y: 165 }
+      ];
+
+      function buildSmoothTrack(points, segmentsPerEdge) {
+        const dense = [];
+        const n = points.length;
+        for (let i = 0; i < n; i++) {
+          const p0 = points[(i - 1 + n) % n];
+          const p1 = points[i];
+          const p2 = points[(i + 1) % n];
+          const p3 = points[(i + 2) % n];
+
+          for (let s = 0; s < segmentsPerEdge; s++) {
+            const t = s / segmentsPerEdge;
+            const t2 = t * t;
+            const t3 = t2 * t;
+
+            const x = 0.5 * (
+              (2 * p1.x) +
+              (-p0.x + p2.x) * t +
+              (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 +
+              (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3
+            );
+            const y = 0.5 * (
+              (2 * p1.y) +
+              (-p0.y + p2.y) * t +
+              (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 +
+              (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3
+            );
+            dense.push({ x, y });
+          }
+        }
+        return dense;
+      }
+
+      const trackPoints = buildSmoothTrack(rawWaypoints, 40);
+      const totalPts = trackPoints.length;
+
+      // Infield Flagger Remote Position
+      const flaggerPos = { x: 450, y: 270 };
+
+      // Jump Zone 1 (Top Straight — 1 Camera, 2 Jump-Face Lights)
+      const zone1 = {
+        id: 1,
+        takeoffX: 430,
+        landingX1: 472,
+        landingX2: 612,
+        trackY: 125,
+        cameras: [
+          {
+            id: 'CAM 1',
+            x: 542,
+            y: 64,
+            angle: Math.PI / 2,
+            halfSpread: 0.78,
+            range: 96
+          }
+        ],
+        lights: [
+          { label: 'J1 LEFT', x: 430, y: 94 },
+          { label: 'J1 RIGHT', x: 430, y: 156 }
+        ]
+      };
+
+      // Jump Zone 2 (Bottom Straight — 2 Overlapping Cameras, 2 Jump-Face Lights)
+      const zone2 = {
+        id: 2,
+        takeoffX: 545,
+        landingX1: 336,
+        landingX2: 515,
+        trackY: 415,
+        cameras: [
+          {
+            id: 'CAM 2A',
+            x: 382,
+            y: 478,
+            angle: -Math.PI / 2 + 0.22,
+            halfSpread: 0.62,
+            range: 98
+          },
+          {
+            id: 'CAM 2B',
+            x: 472,
+            y: 478,
+            angle: -Math.PI / 2 - 0.22,
+            halfSpread: 0.62,
+            range: 98
+          }
+        ],
+        lights: [
+          { label: 'J2 LEFT', x: 545, y: 446 },
+          { label: 'J2 RIGHT', x: 545, y: 384 }
+        ]
+      };
+
+      // Active riders looping clockwise
+      const riders = [
+        { pos: 20,  baseSpeed: 1.55, color: '#38bdf8', number: '14' },
+        { pos: 145, baseSpeed: 1.62, color: '#f43f5e', number: '82' },
+        { pos: 270, baseSpeed: 1.48, color: '#a855f7', number: '27' },
+        { pos: 410, baseSpeed: 1.58, color: '#22c55e', number: '91' }
+      ];
+
+      function normalizeAngle(a) {
+        while (a > Math.PI) a -= Math.PI * 2;
+        while (a < -Math.PI) a += Math.PI * 2;
+        return a;
+      }
+
+      function isDownedRiderInCamFOV(rider, cam) {
+        if (!rider) return false;
+        const dx = rider.x - cam.x;
+        const dy = rider.y - cam.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > cam.range) return false;
+        const angleToRider = Math.atan2(dy, dx);
+        const diff = Math.abs(normalizeAngle(angleToRider - cam.angle));
+        return diff <= cam.halfSpread;
+      }
+
+      function spawnAlertWave(x, y) {
+        alertWaves.push({ x, y, r: 6, alpha: 0.9 });
+      }
+
+      function getZoneStates() {
+        const cam1Alert = isDownedRiderInCamFOV(zone1DownedRider, zone1.cameras[0]);
+        const zone1LightsOn = cam1Alert || manualOverrideActive;
+
+        const cam2AAlert = isDownedRiderInCamFOV(zone2DownedRider, zone2.cameras[0]);
+        const cam2BAlert = isDownedRiderInCamFOV(zone2DownedRider, zone2.cameras[1]);
+        const zone2LightsOn = cam2AAlert || cam2BAlert || manualOverrideActive;
+
+        return {
+          cam1Alert,
+          zone1LightsOn,
+          cam2AAlert,
+          cam2BAlert,
+          zone2LightsOn,
+          anyAlert: zone1LightsOn || zone2LightsOn
+        };
+      }
+
+      function updateStatusUI() {
+        const st = getZoneStates();
+
+        if (st.anyAlert) {
+          statusGlobalBadge.textContent = 'Alert Active';
+          statusGlobalBadge.className = 'rounded-lg border border-caution/50 bg-caution/20 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-cautionBright';
+        } else {
+          statusGlobalBadge.textContent = 'Track Clear';
+          statusGlobalBadge.className = 'rounded-lg border border-trackClear/40 bg-trackClear/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-trackClear';
+        }
+
+        // Jump 1 Readout
+        if (st.cam1Alert) {
+          statusZone1Cam.textContent = 'CAM 1: Downed Rider Recognized!';
+          statusZone1Cam.className = 'mt-2 text-xs font-bold text-alertRed';
+        } else {
+          statusZone1Cam.textContent = 'CAM 1: Watching Landing — Clear';
+          statusZone1Cam.className = 'mt-2 text-xs font-bold text-trackClear';
+        }
+
+        if (st.zone1LightsOn) {
+          statusZone1Lights.textContent = 'J1 LEFT & J1 RIGHT Lights: FLASHING WARNING';
+          statusZone1Lights.className = 'mt-1 text-xs font-extrabold text-cautionBright';
+          zone1Card.className = 'rounded-xl border border-caution/60 bg-asphalt p-3.5 transition-colors';
+        } else {
+          statusZone1Lights.textContent = 'J1 LEFT & J1 RIGHT Lights: Ready (Off)';
+          statusZone1Lights.className = 'mt-1 text-xs font-semibold text-gray-400';
+          zone1Card.className = 'rounded-xl border border-borderSubtle bg-asphalt/80 p-3.5 transition-colors';
+        }
+
+        // Jump 2 Readout
+        statusZone2CamA.textContent = st.cam2AAlert
+          ? 'CAM 2A (Left View): Downed Rider Recognized!'
+          : 'CAM 2A (Left View): Watching — Clear';
+        statusZone2CamA.className = st.cam2AAlert
+          ? 'mt-2 text-xs font-bold text-alertRed'
+          : 'mt-2 text-xs font-bold text-trackClear';
+
+        statusZone2CamB.textContent = st.cam2BAlert
+          ? 'CAM 2B (Right View): Downed Rider Recognized!'
+          : 'CAM 2B (Right View): Watching — Clear';
+        statusZone2CamB.className = st.cam2BAlert
+          ? 'mt-1 text-xs font-bold text-alertRed'
+          : 'mt-1 text-xs font-bold text-trackClear';
+
+        if (st.zone2LightsOn) {
+          statusZone2Lights.textContent = 'J2 LEFT & J2 RIGHT Lights: FLASHING WARNING';
+          statusZone2Lights.className = 'mt-1 text-xs font-extrabold text-cautionBright';
+          zone2Card.className = 'rounded-xl border border-caution/60 bg-asphalt p-3.5 transition-colors';
+        } else {
+          statusZone2Lights.textContent = 'J2 LEFT & J2 RIGHT Lights: Ready (Off)';
+          statusZone2Lights.className = 'mt-1 text-xs font-semibold text-gray-400';
+          zone2Card.className = 'rounded-xl border border-borderSubtle bg-asphalt/80 p-3.5 transition-colors';
+        }
+
+        // Flagger Remote Readout
+        if (manualOverrideActive) {
+          statusRemote.textContent = 'ACTIVE — Flashing All 4 Jump-Face Lights';
+          statusRemote.className = 'mt-2 text-xs font-extrabold text-cautionBright';
+          remoteCard.className = 'rounded-xl border border-caution/60 bg-asphalt p-3.5 transition-colors';
+        } else {
+          statusRemote.textContent = 'Standby — Ready to Flash All 4 Jump Lights';
+          statusRemote.className = 'mt-2 text-xs font-bold text-gray-300';
+          remoteCard.className = 'rounded-xl border border-borderSubtle bg-asphalt/80 p-3.5 transition-colors';
+        }
+
+        // Dynamic Summary Box
+        if (manualOverrideActive) {
+          statusExplanation.innerHTML = '<strong class="text-cautionBright">Flagger Remote Active:</strong> One button press from the handheld remote flashes all four jump-face lights across Jump 1 and Jump 2 simultaneously so oncoming riders roll every jump safely.';
+        } else if (st.cam1Alert && (st.cam2AAlert || st.cam2BAlert)) {
+          statusExplanation.innerHTML = '<strong class="text-cautionBright">Multi-Jump Alert:</strong> Smart cameras recognized downed riders in both landing zones, flashing all four jump-face lights independently to slow approaching traffic.';
+        } else if (st.cam1Alert) {
+          statusExplanation.innerHTML = '<strong class="text-cautionBright">Jump 1 Warning Active:</strong> CAM 1 recognized a downed rider on Jump 1\'s landing and immediately triggered both J1 LEFT and J1 RIGHT jump-face lights while Jump 2 remains at full race pace.';
+        } else if (st.cam2AAlert && st.cam2BAlert) {
+          statusExplanation.innerHTML = '<strong class="text-cautionBright">Jump 2 Center Overlap:</strong> Both CAM 2A and CAM 2B see the downed rider in the center overlap zone and flash J2 LEFT and J2 RIGHT together.';
+        } else if (st.cam2AAlert) {
+          statusExplanation.innerHTML = '<strong class="text-cautionBright">Jump 2 Left-Side Detection:</strong> Only CAM 2A sees the downed rider on the left side of the landing (CAM 2B stays green), yet both J2 LEFT and J2 RIGHT lights flash together so riders on every line are warned.';
+        } else if (st.cam2BAlert) {
+          statusExplanation.innerHTML = '<strong class="text-cautionBright">Jump 2 Right-Side Detection:</strong> Only CAM 2B sees the downed rider on the right side of the landing (CAM 2A stays green), yet both J2 LEFT and J2 RIGHT lights flash together so riders on every line are warned.';
+        } else {
+          statusExplanation.innerHTML = '<strong class="text-white">Full Race Pace:</strong> Both blind landings are clear. Riders hit Jump 1 and Jump 2 at full speed while Safe Track watches every landing continuously.';
+        }
+      }
+
+      // Button Event Listeners
+      btnCrashZone1.addEventListener('click', () => {
+        zone1DownedRider = { x: 542, y: 125, angle: 0.58 };
+        spawnAlertWave(zone1.cameras[0].x, zone1.cameras[0].y);
+        updateStatusUI();
+      });
+
+      btnCrashZone2.addEventListener('click', () => {
+        const presets = [
+          { x: 372, y: 415, angle: -0.55 }, // Left side (CAM 2A only)
+          { x: 426, y: 415, angle: -0.45 }, // Center overlap (CAM 2A + CAM 2B)
+          { x: 482, y: 415, angle: -0.62 }  // Right side (CAM 2B only)
+        ];
+        zone2DownedRider = presets[zone2PresetIndex % presets.length];
+        zone2PresetIndex++;
+        zone2.cameras.forEach(cam => {
+          if (isDownedRiderInCamFOV(zone2DownedRider, cam)) {
+            spawnAlertWave(cam.x, cam.y);
+          }
+        });
+        updateStatusUI();
+      });
+
+      function toggleManualOverride() {
+        manualOverrideActive = !manualOverrideActive;
+        manualBtnText.textContent = manualOverrideActive
+          ? 'Flagger Remote — All Lights: ON'
+          : 'Flagger Remote — All Lights';
+        if (manualOverrideActive) {
+          btnManualOverride.classList.add('border-caution', 'bg-caution/15');
+          spawnAlertWave(flaggerPos.x, flaggerPos.y);
+          spawnAlertWave(zone1.lights[0].x, zone1.trackY);
+          spawnAlertWave(zone2.lights[0].x, zone2.trackY);
+        } else {
+          btnManualOverride.classList.remove('border-caution', 'bg-caution/15');
+        }
+        updateStatusUI();
+      }
+
+      btnManualOverride.addEventListener('click', toggleManualOverride);
+
+      btnClearTrack.addEventListener('click', () => {
+        zone1DownedRider = null;
+        zone2DownedRider = null;
+        manualOverrideActive = false;
+        manualBtnText.textContent = 'Flagger Remote — All Lights';
+        btnManualOverride.classList.remove('border-caution', 'bg-caution/15');
+        updateStatusUI();
+      });
+
+      // Click directly on the canvas to toggle the Flagger Remote or drop/clear a downed rider
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clickX = ((e.clientX - rect.left) / rect.width) * W;
+        const clickY = ((e.clientY - rect.top) / rect.height) * H;
+
+        // Check Infield Flagger Remote Icon & Label Area
+        if (Math.hypot(clickX - flaggerPos.x, clickY - flaggerPos.y) <= 44 ||
+            (Math.abs(clickX - flaggerPos.x) <= 68 && clickY >= flaggerPos.y - 24 && clickY <= flaggerPos.y + 42)) {
+          toggleManualOverride();
+          return;
+        }
+
+        // Check Jump 1 Landing Area
+        if (clickX >= 458 && clickX <= 622 && clickY >= 52 && clickY <= 185) {
+          if (zone1DownedRider && Math.hypot(clickX - zone1DownedRider.x, clickY - zone1DownedRider.y) < 26) {
+            zone1DownedRider = null;
+          } else {
+            zone1DownedRider = {
+              x: Math.max(482, Math.min(598, clickX)),
+              y: Math.max(102, Math.min(148, clickY)),
+              angle: 0.58
+            };
+            if (isDownedRiderInCamFOV(zone1DownedRider, zone1.cameras[0])) {
+              spawnAlertWave(zone1.cameras[0].x, zone1.cameras[0].y);
+            }
+          }
+          updateStatusUI();
+          return;
+        }
+
+        // Check Jump 2 Landing Area
+        if (clickX >= 324 && clickX <= 526 && clickY >= 358 && clickY <= 495) {
+          if (zone2DownedRider && Math.hypot(clickX - zone2DownedRider.x, clickY - zone2DownedRider.y) < 26) {
+            zone2DownedRider = null;
+          } else {
+            zone2DownedRider = {
+              x: Math.max(344, Math.min(508, clickX)),
+              y: Math.max(392, Math.min(438, clickY)),
+              angle: -0.58
+            };
+            zone2.cameras.forEach(cam => {
+              if (isDownedRiderInCamFOV(zone2DownedRider, cam)) {
+                spawnAlertWave(cam.x, cam.y);
+              }
+            });
+          }
+          updateStatusUI();
+        }
+      });
+
+      // Responsive Canvas Sizing
+      function resizeCanvas() {
+        const container = document.getElementById('canvasContainer');
+        const displayWidth = container.clientWidth;
+        const dpr = window.devicePixelRatio || 1;
+        const aspect = H / W;
+        const displayHeight = Math.round(displayWidth * aspect);
+
+        canvas.style.height = `${displayHeight}px`;
+        canvas.width = Math.round(displayWidth * dpr);
+        canvas.height = Math.round(displayHeight * dpr);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Helper: Rounded Rectangle
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      // Draw Track Surface, Berms & Jump Faces
+      function drawTrackSurface() {
+        // Subtle infield grass/dirt contour
+        ctx.fillStyle = '#0d1116';
+        ctx.fillRect(0, 0, W, H);
+
+        // Outer track border
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        trackPoints.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.closePath();
+        ctx.strokeStyle = '#1f2630';
+        ctx.lineWidth = 66;
+        ctx.stroke();
+
+        // Main dirt racing surface
+        ctx.strokeStyle = '#2a241f';
+        ctx.lineWidth = 54;
+        ctx.stroke();
+
+        // Center racing groove
+        ctx.setLineDash([12, 14]);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Direction Arrows
+        drawDirectionArrow(265, 125, 0);
+        drawDirectionArrow(655, 415, Math.PI);
+
+        // Jump Zone 1 Landing Box & Takeoff Lip
+        drawJumpZoneGeometry(
+          zone1.takeoffX,
+          zone1.landingX1,
+          zone1.landingX2,
+          zone1.trackY,
+          'JUMP 1 — BLIND LANDING',
+          true
+        );
+
+        // Jump Zone 2 Landing Box & Takeoff Lip
+        drawJumpZoneGeometry(
+          zone2.takeoffX,
+          zone2.landingX1,
+          zone2.landingX2,
+          zone2.trackY,
+          'JUMP 2 — BLIND LANDING',
+          false
+        );
+      }
+
+      function drawDirectionArrow(x, y, angle) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(10, 0);
+        ctx.lineTo(-6, -6);
+        ctx.lineTo(-3, 0);
+        ctx.lineTo(-6, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawJumpZoneGeometry(takeoffX, x1, x2, trackY, label, isTop) {
+        const boxW = x2 - x1;
+        const boxH = 56;
+        const dir = isTop ? 1 : -1;
+
+        ctx.save();
+
+        // Physical Dirt Jump Ramp & Tabletop/Crest on the Track Surface
+        const rampLength = 42;
+        const crestWidth = 14;
+        const rampStart = takeoffX - dir * rampLength;
+        const crestEnd = takeoffX + dir * crestWidth;
+
+        // Subtle shadow on the landing side of the jump crest
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+        ctx.fillRect(
+          isTop ? takeoffX : crestEnd - 4,
+          trackY - 26,
+          crestWidth + 4,
+          52
+        );
+
+        // Graded dirt takeoff ramp leading up to the jump lip
+        const rampGrad = ctx.createLinearGradient(rampStart, 0, takeoffX, 0);
+        rampGrad.addColorStop(0, 'rgba(42, 36, 31, 0)');
+        rampGrad.addColorStop(0.55, 'rgba(84, 68, 52, 0.65)');
+        rampGrad.addColorStop(1, 'rgba(130, 104, 78, 0.92)');
+        ctx.fillStyle = rampGrad;
+        ctx.fillRect(
+          Math.min(rampStart, takeoffX),
+          trackY - 26,
+          rampLength,
+          52
+        );
+
+        // Subtle dirt contour chevrons on the ramp face to convey upward slope
+        ctx.strokeStyle = 'rgba(214, 188, 154, 0.28)';
+        ctx.lineWidth = 1.5;
+        for (let step = 12; step <= 32; step += 10) {
+          const cx = takeoffX - dir * step;
+          ctx.beginPath();
+          ctx.moveTo(cx - dir * 4, trackY - 18);
+          ctx.lineTo(cx, trackY);
+          ctx.lineTo(cx - dir * 4, trackY + 18);
+          ctx.stroke();
+        }
+
+        // Crisp dirt lip crest line (natural earth highlight instead of an orange bar)
+        ctx.strokeStyle = 'rgba(226, 203, 173, 0.72)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(takeoffX, trackY - 26);
+        ctx.lineTo(takeoffX, trackY + 26);
+        ctx.stroke();
+
+        // Blind landing ROI box
+        ctx.fillStyle = 'rgba(255, 123, 0, 0.08)';
+        ctx.strokeStyle = 'rgba(255, 183, 3, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+        roundRect(x1, trackY - boxH / 2, boxW, boxH, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Zone label
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(label, (x1 + x2) / 2, isTop ? trackY + 42 : trackY - 36);
+        ctx.restore();
+      }
+
+      // Draw Smart Camera & FOV Cone
+      function drawCameraWithFOV(cam, isAlerting, labelAbove) {
+        ctx.save();
+
+        // FOV Cone
+        const grad = ctx.createRadialGradient(cam.x, cam.y, 6, cam.x, cam.y, cam.range);
+        if (isAlerting) {
+          grad.addColorStop(0, 'rgba(239, 68, 68, 0.42)');
+          grad.addColorStop(1, 'rgba(239, 68, 68, 0.04)');
+        } else {
+          grad.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
+          grad.addColorStop(1, 'rgba(16, 185, 129, 0.03)');
+        }
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(cam.x, cam.y);
+        ctx.arc(cam.x, cam.y, cam.range, cam.angle - cam.halfSpread, cam.angle + cam.halfSpread);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = isAlerting ? 'rgba(239, 68, 68, 0.65)' : 'rgba(16, 185, 129, 0.4)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Camera Housing Icon
+        ctx.fillStyle = isAlerting ? '#ef4444' : '#10b981';
+        roundRect(cam.x - 10, cam.y - 7, 20, 14, 4);
+        ctx.fill();
+        ctx.strokeStyle = '#0b0d10';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Camera Label
+        ctx.font = 'bold 9.5px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isAlerting ? '#fca5a5' : '#6ee7b7';
+        ctx.fillText(cam.id, cam.x, labelAbove ? cam.y - 12 : cam.y + 20);
+
+        ctx.restore();
+      }
+
+      // Draw Jump-Face Warning Light Beacon
+      function drawJumpLight(light, isFlashing, timeSec, labelAbove) {
+        const flashOn = isFlashing && (Math.sin(timeSec * 18) > -0.15);
+
+        ctx.save();
+        if (flashOn) {
+          const glow = ctx.createRadialGradient(light.x, light.y, 2, light.x, light.y, 26);
+          glow.addColorStop(0, 'rgba(255, 183, 3, 0.95)');
+          glow.addColorStop(0.5, 'rgba(255, 123, 0, 0.45)');
+          glow.addColorStop(1, 'rgba(255, 123, 0, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(light.x, light.y, 26, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = flashOn ? '#ffb703' : (isFlashing ? '#92400e' : '#334155');
+        ctx.beginPath();
+        ctx.arc(light.x, light.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0b0d10';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.font = 'bold 9px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isFlashing ? '#ffb703' : '#94a3b8';
+        ctx.fillText(light.label, light.x, labelAbove ? light.y - 11 : light.y + 18);
+        ctx.restore();
+      }
+
+      // Draw Infield Flagger with Handheld Remote (Clickable on Canvas)
+      function drawInfieldFlagger(timeSec) {
+        const mx = flaggerPos.x;
+        const my = flaggerPos.y;
+
+        // Subtle interactive button pill around the Flagger Remote on the map
+        ctx.save();
+        ctx.fillStyle = manualOverrideActive ? 'rgba(255, 123, 0, 0.16)' : 'rgba(30, 41, 59, 0.65)';
+        ctx.strokeStyle = manualOverrideActive ? 'rgba(255, 183, 3, 0.85)' : 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = manualOverrideActive ? 1.8 : 1.2;
+        roundRect(mx - 64, my - 22, 128, 62, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        if (manualOverrideActive) {
+          const pulseR = 26 + Math.sin(timeSec * 12) * 4;
+          const grad = ctx.createRadialGradient(mx, my - 4, 2, mx, my - 4, pulseR);
+          grad.addColorStop(0, 'rgba(255, 183, 3, 0.65)');
+          grad.addColorStop(1, 'rgba(255, 123, 0, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(mx, my - 4, pulseR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = manualOverrideActive ? '#ffb703' : '#64748b';
+        ctx.beginPath();
+        ctx.arc(mx, my - 5, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0b0d10';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.font = 'bold 9.5px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = manualOverrideActive ? '#ffb703' : '#e2e8f0';
+        ctx.fillText(manualOverrideActive ? 'REMOTE: ALL JUMPS ON' : 'FLAGGER REMOTE', mx, my + 16);
+        ctx.font = '8.5px Inter, sans-serif';
+        ctx.fillStyle = manualOverrideActive ? '#fde047' : '#94a3b8';
+        ctx.fillText(manualOverrideActive ? '(CLICK TO CLEAR ALL)' : '(CLICK TO FLASH ALL 4)', mx, my + 28);
+      }
+
+      // Draw Downed Rider
+      function drawDownedRider(rider, timeSec) {
+        if (!rider) return;
+        ctx.save();
+        ctx.translate(rider.x, rider.y);
+
+        // Pulsing detection bounding box
+        const pulse = 1 + Math.sin(timeSec * 10) * 0.08;
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-16 * pulse, -14 * pulse, 32 * pulse, 28 * pulse);
+
+        // Fallen dirtbike silhouette
+        ctx.rotate(rider.angle);
+        ctx.fillStyle = '#f97316';
+        roundRect(-11, -4, 22, 8, 3);
+        ctx.fill();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(-9, 0, 4, 0, Math.PI * 2);
+        ctx.arc(9, 0, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Draw Moving Rider
+      function drawActiveRider(rider, isCautionSlowdown) {
+        const idx = Math.floor(rider.pos) % totalPts;
+        const nextIdx = (idx + 1) % totalPts;
+        const frac = rider.pos - Math.floor(rider.pos);
+
+        const p1 = trackPoints[idx];
+        const p2 = trackPoints[nextIdx];
+        const x = p1.x + (p2.x - p1.x) * frac;
+        const y = p1.y + (p2.y - p1.y) * frac;
+        const heading = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(heading);
+
+        // Bike body
+        ctx.fillStyle = isCautionSlowdown ? '#ffb703' : rider.color;
+        roundRect(-10, -4.5, 20, 9, 4);
+        ctx.fill();
+
+        // Helmet dot
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(1, 0, 3.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Update & Draw Expanding Alert Waves
+      function updateAndDrawAlertWaves() {
+        for (let i = alertWaves.length - 1; i >= 0; i--) {
+          const w = alertWaves[i];
+          w.r += 2.2;
+          w.alpha -= 0.022;
+          if (w.alpha <= 0) {
+            alertWaves.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.strokeStyle = `rgba(255, 183, 3, ${w.alpha})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Main Animation Loop
+      let lastTime = performance.now();
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        const timeSec = now / 1000;
+
+        const st = getZoneStates();
+
+        // Periodic alert pulse waves while any alert is active
+        waveSpawnTimer += dt;
+        if (st.anyAlert && waveSpawnTimer > 1.1) {
+          waveSpawnTimer = 0;
+          if (st.cam1Alert) spawnAlertWave(zone1.cameras[0].x, zone1.cameras[0].y);
+          if (st.cam2AAlert) spawnAlertWave(zone2.cameras[0].x, zone2.cameras[0].y);
+          if (st.cam2BAlert) spawnAlertWave(zone2.cameras[1].x, zone2.cameras[1].y);
+          if (manualOverrideActive) spawnAlertWave(flaggerPos.x, flaggerPos.y);
+        }
+
+        // Clear & Scale Canvas
+        ctx.save();
+        ctx.scale(canvas.width / W, canvas.height / H);
+
+        drawTrackSurface();
+
+        // Draw Cameras & FOV Cones
+        drawCameraWithFOV(zone1.cameras[0], st.cam1Alert, true);
+        drawCameraWithFOV(zone2.cameras[0], st.cam2AAlert, false);
+        drawCameraWithFOV(zone2.cameras[1], st.cam2BAlert, false);
+
+        // Draw Jump-Face Warning Lights
+        drawJumpLight(zone1.lights[0], st.zone1LightsOn, timeSec, true);
+        drawJumpLight(zone1.lights[1], st.zone1LightsOn, timeSec, false);
+        drawJumpLight(zone2.lights[0], st.zone2LightsOn, timeSec, false);
+        drawJumpLight(zone2.lights[1], st.zone2LightsOn, timeSec, true);
+
+        // Draw Infield Flagger Remote
+        drawInfieldFlagger(timeSec);
+
+        // Draw Downed Riders
+        drawDownedRider(zone1DownedRider, timeSec);
+        drawDownedRider(zone2DownedRider, timeSec);
+
+        // Update & Draw Moving Riders (Slow down when approaching an active jump warning)
+        riders.forEach(r => {
+          const pt = trackPoints[Math.floor(r.pos) % totalPts];
+          const nearZone1Warning = st.zone1LightsOn && (pt.y < 180 && pt.x > 310 && pt.x < 630);
+          const nearZone2Warning = st.zone2LightsOn && (pt.y > 355 && pt.x > 315 && pt.x < 665);
+          const slowDown = nearZone1Warning || nearZone2Warning;
+
+          const speedMult = slowDown ? 0.42 : 1.0;
+          r.pos = (r.pos + r.baseSpeed * speedMult) % totalPts;
+          drawActiveRider(r, slowDown);
+        });
+
+        updateAndDrawAlertWaves();
+
+        ctx.restore();
+        requestAnimationFrame(animate);
+      }
+
+      updateStatusUI();
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
