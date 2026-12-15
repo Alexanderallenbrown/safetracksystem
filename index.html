@@ -329,6 +329,23 @@
               <span>Click <strong class="text-white">Jump 1</strong>, <strong class="text-white">Jump 2</strong>, or the infield <strong class="text-cautionBright">Flagger Remote</strong> on the map to test alerts.</span>
               <span class="font-semibold text-cautionBright">Tap Again to Clear</span>
             </div>
+
+            <!-- Interactive Test Rider Speed Control Bar -->
+            <div class="flex flex-col gap-3 border-t border-borderSubtle bg-asphalt/95 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="inline-block h-3 w-3 rounded-full bg-white ring-2 ring-caution"></span>
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-white">Test Rider Speed Control</div>
+                  <div class="text-[11px] text-gray-400">Slow the white test rider inside a camera zone to trigger alerts organically</div>
+                </div>
+              </div>
+              <div class="flex flex-1 items-center gap-3 sm:max-w-xs">
+                <span class="text-[11px] font-bold uppercase text-alertRed">Stop</span>
+                <input id="testRiderSpeedSlider" type="range" min="0" max="100" value="100" aria-label="Test Rider Speed" class="h-2 w-full cursor-pointer appearance-none rounded-lg bg-borderSubtle accent-caution" />
+                <span class="text-[11px] font-bold uppercase text-trackClear">Race</span>
+                <span id="testRiderSpeedLabel" class="w-16 text-right text-xs font-extrabold text-cautionBright">100%</span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -497,7 +514,7 @@
             </div>
             <h3 class="text-xl font-extrabold text-white">Multi-Light Jump-Face Alerts</h3>
             <p class="mt-2.5 text-sm leading-relaxed text-gray-300">
-              Mount daylight-visible warning beacons on both the left and right edges of every jump face. Whenever any camera watching that landing spots trouble, all paired lights on that jump flash simultaneously—catching every rider's eye no matter which line or rut they choose.
+              Want an extra layer of rider-to-track protection? Compact, rugged transponders mount right onto any vehicle and work alongside our trackside cameras—automatically alerting jump-face lights if a rider goes down in blind sections, heavy dust, or if the vehicle is unrecognizable by a camera.
             </p>
           </div>
           <div class="mt-6 border-t border-borderSubtle pt-3.5 text-xs font-bold uppercase tracking-wider text-cautionBright">
@@ -540,7 +557,7 @@
               <span class="rounded bg-caution px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-black">Optional Add-On</span>
             </div>
             <p class="mt-2.5 text-sm leading-relaxed text-gray-300">
-              Want an extra layer of rider-to-track protection? Compact, rugged transponders mount right onto any vehicle and work alongside our trackside cameras—automatically alerting jump-face lights if a rider goes down in blind sections, heavy dust, or if the vehicle is unrecognizable by a camera.
+              Want an extra layer of rider-to-track protection? Compact, rugged transponders mount right onto the dirtbike and work alongside our trackside cameras—automatically alerting jump-face lights if a rider goes down in blind sections, heavy dust, or private training sessions.
             </p>
           </div>
           <div class="mt-6 border-t border-borderSubtle pt-3.5 text-xs font-bold uppercase tracking-wider text-cautionBright">
@@ -757,6 +774,8 @@
       const btnManualOverride = document.getElementById('btnManualOverride');
       const manualBtnText = document.getElementById('manualBtnText');
       const btnClearTrack = document.getElementById('btnClearTrack');
+      const testRiderSpeedSlider = document.getElementById('testRiderSpeedSlider');
+      const testRiderSpeedLabel = document.getElementById('testRiderSpeedLabel');
 
       const statusGlobalBadge = document.getElementById('statusGlobalBadge');
       const zone1Card = document.getElementById('zone1Card');
@@ -900,16 +919,39 @@
         { pos: 410, baseSpeed: 1.58, color: '#22c55e', number: '91' }
       ];
 
+      // Controllable Test Rider (White bike) whose speed is set via the slider
+      const testRider = {
+        pos: 75,
+        baseSpeed: 1.55,
+        speedRatio: 1.0, // 0.0 (stopped) to 1.0 (full race pace)
+        color: '#f8fafc',
+        number: '01',
+        x: 0,
+        y: 0
+      };
+      const SLOW_ALERT_THRESHOLD = 0.35; // Triggers camera alert when speed <= 35% inside a camera's FOV
+
+      if (testRiderSpeedSlider && testRiderSpeedLabel) {
+        testRiderSpeedSlider.addEventListener('input', (e) => {
+          const val = parseInt(e.target.value, 10);
+          testRider.speedRatio = val / 100;
+          testRiderSpeedLabel.textContent = val === 0 ? 'STOPPED' : `${val}%`;
+          testRiderSpeedLabel.className = val <= Math.round(SLOW_ALERT_THRESHOLD * 100)
+            ? 'w-16 text-right text-xs font-extrabold text-alertRed'
+            : 'w-16 text-right text-xs font-extrabold text-cautionBright';
+        });
+      }
+
       function normalizeAngle(a) {
         while (a > Math.PI) a -= Math.PI * 2;
         while (a < -Math.PI) a += Math.PI * 2;
         return a;
       }
 
-      function isDownedRiderInCamFOV(rider, cam) {
-        if (!rider) return false;
-        const dx = rider.x - cam.x;
-        const dy = rider.y - cam.y;
+      function isPointInCamFOV(pt, cam) {
+        if (!pt) return false;
+        const dx = pt.x - cam.x;
+        const dy = pt.y - cam.y;
         const dist = Math.hypot(dx, dy);
         if (dist > cam.range) return false;
         const angleToRider = Math.atan2(dy, dx);
@@ -917,16 +959,22 @@
         return diff <= cam.halfSpread;
       }
 
+      function isCamTriggered(downedRider, cam) {
+        const downedAlert = isPointInCamFOV(downedRider, cam);
+        const slowTestRiderAlert = (testRider.speedRatio <= SLOW_ALERT_THRESHOLD) && isPointInCamFOV(testRider, cam);
+        return downedAlert || slowTestRiderAlert;
+      }
+
       function spawnAlertWave(x, y) {
         alertWaves.push({ x, y, r: 6, alpha: 0.9 });
       }
 
       function getZoneStates() {
-        const cam1Alert = isDownedRiderInCamFOV(zone1DownedRider, zone1.cameras[0]);
+        const cam1Alert = isCamTriggered(zone1DownedRider, zone1.cameras[0]);
         const zone1LightsOn = cam1Alert || manualOverrideActive;
 
-        const cam2AAlert = isDownedRiderInCamFOV(zone2DownedRider, zone2.cameras[0]);
-        const cam2BAlert = isDownedRiderInCamFOV(zone2DownedRider, zone2.cameras[1]);
+        const cam2AAlert = isCamTriggered(zone2DownedRider, zone2.cameras[0]);
+        const cam2BAlert = isCamTriggered(zone2DownedRider, zone2.cameras[1]);
         const zone2LightsOn = cam2AAlert || cam2BAlert || manualOverrideActive;
 
         return {
@@ -952,7 +1000,7 @@
 
         // Jump 1 Readout
         if (st.cam1Alert) {
-          statusZone1Cam.textContent = 'CAM 1: Downed Rider Recognized!';
+          statusZone1Cam.textContent = 'CAM 1: Slow / Downed Rider Recognized!';
           statusZone1Cam.className = 'mt-2 text-xs font-bold text-alertRed';
         } else {
           statusZone1Cam.textContent = 'CAM 1: Watching Landing — Clear';
@@ -971,14 +1019,14 @@
 
         // Jump 2 Readout
         statusZone2CamA.textContent = st.cam2AAlert
-          ? 'CAM 2A (Left View): Downed Rider Recognized!'
+          ? 'CAM 2A (Left View): Slow / Downed Rider Recognized!'
           : 'CAM 2A (Left View): Watching — Clear';
         statusZone2CamA.className = st.cam2AAlert
           ? 'mt-2 text-xs font-bold text-alertRed'
           : 'mt-2 text-xs font-bold text-trackClear';
 
         statusZone2CamB.textContent = st.cam2BAlert
-          ? 'CAM 2B (Right View): Downed Rider Recognized!'
+          ? 'CAM 2B (Right View): Slow / Downed Rider Recognized!'
           : 'CAM 2B (Right View): Watching — Clear';
         statusZone2CamB.className = st.cam2BAlert
           ? 'mt-1 text-xs font-bold text-alertRed'
@@ -1009,15 +1057,15 @@
         if (manualOverrideActive) {
           statusExplanation.innerHTML = '<strong class="text-cautionBright">Flagger Remote Active:</strong> One button press from the handheld remote flashes all four jump-face lights across Jump 1 and Jump 2 simultaneously so oncoming riders roll every jump safely.';
         } else if (st.cam1Alert && (st.cam2AAlert || st.cam2BAlert)) {
-          statusExplanation.innerHTML = '<strong class="text-cautionBright">Multi-Jump Alert:</strong> Smart cameras recognized downed riders in both landing zones, flashing all four jump-face lights independently to slow approaching traffic.';
+          statusExplanation.innerHTML = '<strong class="text-cautionBright">Multi-Jump Alert:</strong> Smart cameras recognized slow or downed riders in both landing zones, flashing all four jump-face lights independently to slow approaching traffic.';
         } else if (st.cam1Alert) {
-          statusExplanation.innerHTML = '<strong class="text-cautionBright">Jump 1 Warning Active:</strong> CAM 1 recognized a downed rider on Jump 1\'s landing and immediately triggered both J1 LEFT and J1 RIGHT jump-face lights while Jump 2 remains at full race pace.';
+          statusExplanation.innerHTML = '<strong class="text-cautionBright">Jump 1 Warning Active:</strong> CAM 1 recognized a stalled or downed rider on Jump 1\'s landing and immediately triggered both J1 LEFT and J1 RIGHT jump-face lights while Jump 2 remains at full race pace.';
         } else if (st.cam2AAlert && st.cam2BAlert) {
-          statusExplanation.innerHTML = '<strong class="text-cautionBright">Jump 2 Center Overlap:</strong> Both CAM 2A and CAM 2B see the downed rider in the center overlap zone and flash J2 LEFT and J2 RIGHT together.';
+          statusExplanation.innerHTML = '<strong class="text-cautionBright">Jump 2 Center Overlap:</strong> Both CAM 2A and CAM 2B see the slow or downed rider in the center overlap zone and flash J2 LEFT and J2 RIGHT together.';
         } else if (st.cam2AAlert) {
-          statusExplanation.innerHTML = '<strong class="text-cautionBright">Jump 2 Left-Side Detection:</strong> Only CAM 2A sees the downed rider on the left side of the landing (CAM 2B stays green), yet both J2 LEFT and J2 RIGHT lights flash together so riders on every line are warned.';
+          statusExplanation.innerHTML = '<strong class="text-cautionBright">Jump 2 Left-Side Detection:</strong> Only CAM 2A sees the slow or downed rider on the left side of the landing (CAM 2B stays green), yet both J2 LEFT and J2 RIGHT lights flash together so riders on every line are warned.';
         } else if (st.cam2BAlert) {
-          statusExplanation.innerHTML = '<strong class="text-cautionBright">Jump 2 Right-Side Detection:</strong> Only CAM 2B sees the downed rider on the right side of the landing (CAM 2A stays green), yet both J2 LEFT and J2 RIGHT lights flash together so riders on every line are warned.';
+          statusExplanation.innerHTML = '<strong class="text-cautionBright">Jump 2 Right-Side Detection:</strong> Only CAM 2B sees the slow or downed rider on the right side of the landing (CAM 2A stays green), yet both J2 LEFT and J2 RIGHT lights flash together so riders on every line are warned.';
         } else {
           statusExplanation.innerHTML = '<strong class="text-white">Full Race Pace:</strong> Both blind landings are clear. Riders hit Jump 1 and Jump 2 at full speed while Safe Track watches every landing continuously.';
         }
@@ -1039,7 +1087,7 @@
         zone2DownedRider = presets[zone2PresetIndex % presets.length];
         zone2PresetIndex++;
         zone2.cameras.forEach(cam => {
-          if (isDownedRiderInCamFOV(zone2DownedRider, cam)) {
+          if (isPointInCamFOV(zone2DownedRider, cam)) {
             spawnAlertWave(cam.x, cam.y);
           }
         });
@@ -1070,6 +1118,12 @@
         manualOverrideActive = false;
         manualBtnText.textContent = 'Flagger Remote — All Lights';
         btnManualOverride.classList.remove('border-caution', 'bg-caution/15');
+        if (testRiderSpeedSlider && testRiderSpeedLabel) {
+          testRiderSpeedSlider.value = '100';
+          testRider.speedRatio = 1.0;
+          testRiderSpeedLabel.textContent = '100%';
+          testRiderSpeedLabel.className = 'w-16 text-right text-xs font-extrabold text-cautionBright';
+        }
         updateStatusUI();
       });
 
@@ -1096,7 +1150,7 @@
               y: Math.max(102, Math.min(148, clickY)),
               angle: 0.58
             };
-            if (isDownedRiderInCamFOV(zone1DownedRider, zone1.cameras[0])) {
+            if (isPointInCamFOV(zone1DownedRider, zone1.cameras[0])) {
               spawnAlertWave(zone1.cameras[0].x, zone1.cameras[0].y);
             }
           }
@@ -1115,7 +1169,7 @@
               angle: -0.58
             };
             zone2.cameras.forEach(cam => {
-              if (isDownedRiderInCamFOV(zone2DownedRider, cam)) {
+              if (isPointInCamFOV(zone2DownedRider, cam)) {
                 spawnAlertWave(cam.x, cam.y);
               }
             });
@@ -1495,12 +1549,30 @@
 
       // Main Animation Loop
       let lastTime = performance.now();
+      let prevStateKey = '';
       function animate(now) {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
         const timeSec = now / 1000;
 
+        // Advance Controllable Test Rider along track first so camera FOV checks use its current coordinates
+        testRider.pos = (testRider.pos + testRider.baseSpeed * testRider.speedRatio) % totalPts;
+        const trIdx = Math.floor(testRider.pos) % totalPts;
+        const trNextIdx = (trIdx + 1) % totalPts;
+        const trFrac = testRider.pos - Math.floor(testRider.pos);
+        const trP1 = trackPoints[trIdx];
+        const trP2 = trackPoints[trNextIdx];
+        testRider.x = trP1.x + (trP2.x - trP1.x) * trFrac;
+        testRider.y = trP1.y + (trP2.y - trP1.y) * trFrac;
+
         const st = getZoneStates();
+
+        // Sync UI readouts whenever camera/light states change (including when testRider enters/exits a camera FOV)
+        const stateKey = `${st.cam1Alert}|${st.cam2AAlert}|${st.cam2BAlert}|${manualOverrideActive}`;
+        if (stateKey !== prevStateKey) {
+          prevStateKey = stateKey;
+          updateStatusUI();
+        }
 
         // Periodic alert pulse waves while any alert is active
         waveSpawnTimer += dt;
@@ -1547,6 +1619,9 @@
           r.pos = (r.pos + r.baseSpeed * speedMult) % totalPts;
           drawActiveRider(r, slowDown);
         });
+
+        // Draw Controllable Test Rider (maintains exact slider speed without automatic slowdown)
+        drawActiveRider(testRider, false);
 
         updateAndDrawAlertWaves();
 
