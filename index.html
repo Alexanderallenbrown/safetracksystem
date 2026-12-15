@@ -138,6 +138,36 @@
     <!-- Ambient Caution Amber Glow -->
     <div class="pointer-events-none absolute -top-28 left-1/2 h-96 w-[46rem] -translate-x-1/2 rounded-full bg-caution/10 blur-3xl"></div>
 
+    <!-- Left Sublimated Grey Safe Track Flag Watermark -->
+    <div class="pointer-events-none absolute top-8 -left-16 hidden h-[26rem] w-[26rem] -rotate-6 select-none opacity-[0.055] md:block lg:-left-8 lg:h-[31rem] lg:w-[31rem]" aria-hidden="true">
+      <svg viewBox="0 0 220 220" class="h-full w-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M26 52 C33 48, 39 52, 42 60 C55 96, 65 138, 68 196 C66 196, 63 182, 60 165 C55 132, 43 92, 26 62 C23 57, 23 54, 26 52 Z" fill="#9CA3AF"/>
+        <path d="M56 155 C60 175, 62 192, 62 204 C60 202, 57 185, 54 166 Z" fill="#6B7280"/>
+        <path d="M40 54 C68 32, 92 26, 105 38 C132 26, 162 20, 184 25 C200 52, 209 84, 211 118 C184 114, 152 119, 124 128 C102 135, 84 134, 72 138" stroke="#9CA3AF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M41 54 C67 35, 90 31, 103 44 C106 46, 108 44, 105 38" fill="#9CA3AF"/>
+        <g transform="matrix(0.96, -0.22, 0.14, 0.99, 53, 74)" fill="#9CA3AF" font-family="Barlow Condensed, Inter, sans-serif" font-weight="900" font-style="italic" font-size="31" letter-spacing="0.5">
+          <text x="0" y="0">SAFE</text>
+          <text x="4" y="29">TRACK</text>
+          <text x="8" y="58">SYSTEM</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Right Sublimated Grey Safe Track Flag Watermark -->
+    <div class="pointer-events-none absolute top-10 -right-16 hidden h-[26rem] w-[26rem] rotate-6 select-none opacity-[0.055] md:block lg:-right-8 lg:h-[31rem] lg:w-[31rem]" aria-hidden="true">
+      <svg viewBox="0 0 220 220" class="h-full w-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M26 52 C33 48, 39 52, 42 60 C55 96, 65 138, 68 196 C66 196, 63 182, 60 165 C55 132, 43 92, 26 62 C23 57, 23 54, 26 52 Z" fill="#9CA3AF"/>
+        <path d="M56 155 C60 175, 62 192, 62 204 C60 202, 57 185, 54 166 Z" fill="#6B7280"/>
+        <path d="M40 54 C68 32, 92 26, 105 38 C132 26, 162 20, 184 25 C200 52, 209 84, 211 118 C184 114, 152 119, 124 128 C102 135, 84 134, 72 138" stroke="#9CA3AF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M41 54 C67 35, 90 31, 103 44 C106 46, 108 44, 105 38" fill="#9CA3AF"/>
+        <g transform="matrix(0.96, -0.22, 0.14, 0.99, 53, 74)" fill="#9CA3AF" font-family="Barlow Condensed, Inter, sans-serif" font-weight="900" font-style="italic" font-size="31" letter-spacing="0.5">
+          <text x="0" y="0">SAFE</text>
+          <text x="4" y="29">TRACK</text>
+          <text x="8" y="58">SYSTEM</text>
+        </g>
+      </svg>
+    </div>
+
     <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-4xl text-center">
         <!-- Launch Pill -->
@@ -278,9 +308,9 @@
         <!-- Overhead Track Canvas Card -->
         <div class="lg:col-span-8">
           <div id="canvasContainer" class="relative w-full overflow-hidden rounded-2xl border border-borderSubtle bg-[#0d1116] shadow-2xl">
-            <!-- Top Overlay Legend -->
-            <div class="pointer-events-none absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2 rounded-lg border border-borderSubtle bg-asphalt/90 px-3 py-1.5 backdrop-blur-sm">
+            <!-- Top Overlay Legend (Stacked above canvas on mobile so it never obscures the track; overlaid on desktop) -->
+            <div class="pointer-events-none flex flex-wrap items-center justify-between gap-2 border-b border-borderSubtle bg-surface/95 px-3 py-2 sm:absolute sm:top-3 sm:left-3 sm:right-3 sm:z-10 sm:border-b-0 sm:bg-transparent sm:p-0">
+              <div class="flex items-center gap-2 sm:rounded-lg sm:border sm:border-borderSubtle sm:bg-asphalt/90 sm:px-3 sm:py-1.5 sm:backdrop-blur-sm">
                 <span class="h-2 w-2 rounded-full bg-caution"></span>
                 <span class="text-[11px] font-bold uppercase tracking-wider text-gray-200">Overhead Track View • Click Landing Zones to Test</span>
               </div>
@@ -526,102 +556,43 @@
        6. FIELD-TESTING VIDEO SHOWCASE (GITHUB PAGES READY)
        ===================================================================== -->
   <section id="field-demos" class="border-b border-borderSubtle py-16 sm:py-24">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="mb-12 max-w-3xl">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto mb-10 max-w-3xl text-center">
         <span class="text-xs font-extrabold uppercase tracking-widest text-caution">Real Dirt Validation</span>
-        <h2 class="mt-2 font-display text-4xl font-black uppercase tracking-tight text-white sm:text-5xl">Tested &amp; Proven on the Track</h2>
+        <h2 class="mt-2 font-display text-4xl font-black uppercase tracking-tight text-white sm:text-5xl">See Automatic Flagging in Action</h2>
         <p class="mt-3 text-sm leading-relaxed text-gray-300 sm:text-base">
-          Over three years of real-world motocross testing—from solo rider stops to crowded youth motos—ensuring fast, reliable warnings when riders need them most.
+          Over three years of real-world motocross testing—watch how a trackside camera spots tangled riders on a blind rise and flashes the warning beacon automatically without anyone watching a screen or pressing a button.
         </p>
       </div>
 
       <!--
         GITHUB PAGES VIDEO INSTRUCTIONS:
-        Drop your three MP4 files into the same folder as index.html:
-          1. demo-ai-tracking.mp4
-          2. demo-single-bike-stop.mp4
-          3. demo-minibike-tangle.mp4
+        Place your compressed MP4 file in the same folder as index.html:
+          demo-minibike-tangle.mp4
       -->
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-
-        <!-- Video Card 1 -->
-        <!-- <div class="overflow-hidden rounded-2xl border border-borderSubtle bg-surface shadow-lg">
-          <div class="relative aspect-video w-full bg-black">
-            <video
-              class="h-full w-full object-cover"
-              controls
-              muted
-              loop
-              playsinline
-              preload="metadata"
-              poster="https://placehold.co/800x450/14181f/ffb703?text=Field+Demo+01%3A+Blind-Landing+Recognition"
-            >
-              <source src="demo-ai-tracking.mp4" type="video/mp4" />
-            </video>
-            <div class="pointer-events-none absolute top-3 left-3 rounded-md border border-borderSubtle bg-asphalt/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-cautionBright backdrop-blur-sm">
-              Demo 01 • Landing Watch
-            </div>
-          </div>
-          <div class="p-5">
-            <h3 class="text-base font-extrabold text-white">Live Blind-Landing Recognition</h3>
-            <p class="mt-2 text-xs leading-relaxed text-gray-300">
-              Trackside solar cameras watch riders cresting a blind jump and recognize bikes in real time—running completely standalone at the track with zero internet needed.
-            </p>
-          </div>
-        </div> -->
-
-        <!-- Video Card 2 -->
-        <!-- <div class="overflow-hidden rounded-2xl border border-borderSubtle bg-surface shadow-lg">
-          <div class="relative aspect-video w-full bg-black">
-            <video
-              class="h-full w-full object-cover"
-              controls
-              muted
-              loop
-              playsinline
-              preload="metadata"
-              poster="https://placehold.co/800x450/14181f/ffb703?text=Field+Demo+02%3A+Stalled+Rider+Alert"
-            >
-              <source src="demo-single-bike-stop.mp4" type="video/mp4" />
-            </video>
-            <div class="pointer-events-none absolute top-3 left-3 rounded-md border border-borderSubtle bg-asphalt/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-cautionBright backdrop-blur-sm">
-              Demo 02 • Instant Trigger
-            </div>
-          </div>
-          <div class="p-5">
-            <h3 class="text-base font-extrabold text-white">Stalled Rider Warning Trigger</h3>
-            <p class="mt-2 text-xs leading-relaxed text-gray-300">
-              As soon as a rider stops inside the blind danger zone, the camera recognizes the stalled bike and flashes the warning beacon to alert oncoming riders.
-            </p>
-          </div>
-        </div> -->
-
-        <!-- Video Card 3 -->
-        <div class="overflow-hidden rounded-2xl border border-borderSubtle bg-surface shadow-lg">
-          <div class="relative aspect-video w-full bg-black">
-            <video
-              class="h-full w-full object-cover"
-              controls
-              muted
-              loop
-              playsinline
-              preload="metadata"
-              poster="https://placehold.co/800x450/14181f/ffb703?text=Field+Demo+03%3A+Crowded+Moto+Tangle"
-            >
-              <source src="demo-minibike-tangle.mp4" type="video/mp4" />
-            </video>
-            <div class="pointer-events-none absolute top-3 left-3 rounded-md border border-borderSubtle bg-asphalt/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-cautionBright backdrop-blur-sm">
-              Demo  • System Operation
-            </div>
-          </div>
-          <div class="p-5">
-            <h3 class="text-base font-extrabold text-white">Multi-Bike Tangle Response</h3>
-            <p class="mt-2 text-xs leading-relaxed text-gray-300">
-              During a busy youth moto, two riders tangle. Safe Track automatically flashes the jump warning beacon immediately to back up human flaggers.
+      <div class="mx-auto max-w-sm sm:max-w-md overflow-hidden rounded-2xl border border-borderSubtle bg-surface shadow-2xl">
+        <div class="relative aspect-[9/16] w-full bg-black">
+          <video
+            class="h-full w-full object-contain bg-black"
+            controls
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster="https://placehold.co/720x1280/14181f/ffb703?text=Safe+Track+System+%E2%80%A2+Live+Track+Demo"
+          >
+            <source src="demo-minibike-tangle.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="flex flex-col justify-between gap-3 border-t border-borderSubtle p-6">
+          <div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-cautionBright">Live Moto Demo • Zero Buttons Pressed</div>
+            <h3 class="mt-1 text-lg font-extrabold text-white">Automatic Blind-Zone Crash Recognition &amp; Beacon Alert</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-gray-300">
+              During a busy youth moto, two riders tangle just over a blind crest. The solar-powered track camera recognizes the stopped bikes and flashes the jump warning beacon immediately—giving oncoming riders time to roll safely while backing up human flaggers.
             </p>
           </div>
         </div>
-
       </div>
     </div>
   </section>
