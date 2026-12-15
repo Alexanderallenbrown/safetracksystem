@@ -923,7 +923,7 @@
       const testRider = {
         pos: 75,
         baseSpeed: 1.55,
-        speedRatio: 1.0, // 0.0 (stopped) to 1.0 (full race pace)
+        speedRatio: 0.25, // 0.0 (stopped) to 1.0 (full race pace)
         color: '#f8fafc',
         number: '01',
         x: 0,
@@ -1120,7 +1120,7 @@
         btnManualOverride.classList.remove('border-caution', 'bg-caution/15');
         if (testRiderSpeedSlider && testRiderSpeedLabel) {
           testRiderSpeedSlider.value = '100';
-          testRider.speedRatio = 0.25;
+          testRider.speedRatio = 1.0;
           testRiderSpeedLabel.textContent = '100%';
           testRiderSpeedLabel.className = 'w-16 text-right text-xs font-extrabold text-cautionBright';
         }
